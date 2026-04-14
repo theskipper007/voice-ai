@@ -1,0 +1,14 @@
+# Web framework — serves the browser UI and WebSocket connections
+fastapi==0.115.12
+
+# ASGI server — runs the FastAPI application
+uvicorn[standard]==0.34.2
+
+# WebSocket client — connects to Deepgram's streaming STT API
+websockets==15.0.1
+
+# OpenAI SDK — used for LLM (chat completions) and TTS (audio speech)
+openai==1.82.0
+
+# Settings management — loads .env files into typed config
+pydantic-settings==2.9.1
