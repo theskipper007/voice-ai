@@ -15,7 +15,7 @@ class Settings(BaseSettings):
 
     llm_model: str = "gpt-4o-mini"
     tts_voice: str = "nova"
-    tts_model: str = "tts-1-hd"
+    tts_model: str = "tts-1"
 
     deepgram_url: str = "wss://api.deepgram.com/v1/listen"
 

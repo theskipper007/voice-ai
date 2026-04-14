@@ -113,11 +113,17 @@ async def audio_ws(ws: WebSocket):
             if not call_active:
                 break
 
+            # Discard speech that arrives during greeting
+            if greeting_playing:
+                continue
+
             last_speech_time = time.monotonic()
 
-            # Barge-in: cancel TTS if caller speaks (skip during greeting)
-            if agent_speaking and not greeting_playing and result["transcript"].strip():
-                logger.info("Barge-in detected")
+            # Barge-in: only on final transcripts with real words (3+ chars)
+            # Interim results are too noisy (echoes, ambient sound)
+            if (agent_speaking and result["is_final"]
+                    and len(result["transcript"].strip()) >= 3):
+                logger.info("Barge-in detected: %s", result["transcript"].strip())
                 await cancel_speech()
                 await ws.send_json({"type": "status", "text": "Listening..."})
 
