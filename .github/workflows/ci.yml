@@ -10,8 +10,8 @@ jobs:
     env:
       DEMO_MODE: "true"   # no keys in CI: everything runs on the scripted provider
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -20,7 +20,7 @@ jobs:
         run: pytest
       - name: Eval suite (fails on any persona or scenario regression)
         run: python -m evals.run --check
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: eval-results
           path: evals/results/
