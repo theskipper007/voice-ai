@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tidewire Voice · multi-agent voice support demo</title>
+  <meta name="description" content="Multi-agent voice support agent for Tidewire, a fictional money-transfer app. Demo mode: synthetic data, scripted model responses, browser speech.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="notice" role="note">
+    <span class="notice-dot" aria-hidden="true"></span>
+    <span id="noticeText">Demo mode: synthetic test data and recorded model responses. Contact me for the live version.</span>
+    <a id="contactLink" href="https://www.arun-mv.com/about#contact" target="_blank" rel="noopener">Contact me</a>
+  </div>
+
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="11" fill="var(--deep)"/>
+        <path d="M6 24c4 0 5-5 9-5s5 5 9 5 5-5 9-5" fill="none" stroke="var(--foam)" stroke-width="3" stroke-linecap="round"/>
+        <path d="M6 31c4 0 5-4 9-4s5 4 9 4 5-4 9-4" fill="none" stroke="var(--coral)" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="29" cy="12" r="3" fill="var(--coral)"/>
+      </svg>
+      <div>
+        <h1>Tidewire Voice</h1>
+        <p class="sub">Multi-agent voice support for a fictional money-transfer app</p>
+      </div>
+    </div>
+    <div class="mode-chip" id="modeChip" title="Which providers are answering">Demo · scripted agent · browser speech</div>
+  </header>
+
+  <main class="grid">
+    <!-- ================================================================ CALL -->
+    <section class="panel call" aria-labelledby="callTitle">
+      <h2 id="callTitle">Call</h2>
+
+      <ol class="agents" id="agentChain" aria-label="Agent routing">
+        <li data-agent="triage">Triage</li>
+        <li data-agent="transfer_status">Transfer status</li>
+        <li data-agent="disputes">Disputes</li>
+        <li data-agent="human">Human</li>
+      </ol>
+
+      <div class="status-row">
+        <div class="orb" id="orb" aria-hidden="true"></div>
+        <div>
+          <div class="status-label" id="statusLabel">Ready</div>
+          <div class="identity" id="identity">Identity: not verified</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn primary" id="startBtn">Start call</button>
+        <button class="btn" id="endBtn" disabled>End call</button>
+        <label class="toggle"><input type="checkbox" id="ttsToggle" checked> Speak replies</label>
+      </div>
+      <p class="hint" id="micHint">Start call uses your microphone where the browser supports speech recognition (Chrome, Edge). You can always type instead.</p>
+
+      <form class="say" id="sayForm" autocomplete="off">
+        <label for="sayInput" class="sr">Type what the caller says</label>
+        <input id="sayInput" placeholder="Type what the caller says…" maxlength="500" disabled>
+        <button class="btn" id="sayBtn" disabled>Send</button>
+      </form>
+      <div class="interim" id="interim" aria-live="polite"></div>
+
+      <h3>Scenarios</h3>
+      <div class="scenarios" id="scenarios"></div>
+
+      <h3>Recorded call</h3>
+      <div class="controls">
+        <button class="btn" id="replayBtn">Replay a recorded call</button>
+        <button class="btn ghost" id="saveRecBtn" disabled title="Download this call's per-turn timings as JSON">Save this call</button>
+      </div>
+
+      <details class="creds">
+        <summary>Synthetic test accounts</summary>
+        <div id="creds"></div>
+        <p class="hint">Fictional people and banks. The one-time codes are fixed test values.</p>
+      </details>
+    </section>
+
+    <!-- ================================================================ TRANSCRIPT -->
+    <section class="panel transcript-panel" aria-labelledby="txTitle">
+      <div class="panel-head">
+        <h2 id="txTitle">Transcript <span class="tag">as stored, redacted</span></h2>
+        <span class="small" id="turnCount">0 turns</span>
+      </div>
+      <div class="transcript" id="transcript" aria-live="polite">
+        <div class="empty">Start a call, type a line, or pick a scenario. The agent opens with an AI disclosure and recording consent before anything else.</div>
+      </div>
+      <div class="latency-legend">
+        <span><i class="sw stt"></i>STT</span><span><i class="sw llm"></i>Agent turn</span><span><i class="sw tts"></i>TTS to first audio</span>
+      </div>
+    </section>
+
+    <!-- ================================================================ INSPECTOR -->
+    <section class="panel inspector" aria-label="Inspector">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="trace">Trace</button>
+        <button role="tab" aria-selected="false" data-tab="qa">QA &amp; handoff</button>
+        <button role="tab" aria-selected="false" data-tab="audit">Audit</button>
+        <button role="tab" aria-selected="false" data-tab="evals">Evals</button>
+      </div>
+
+      <div class="tab" id="tab-trace" role="tabpanel">
+        <div class="totals" id="traceTotals"></div>
+        <ol class="spans" id="spans"><li class="empty">Agent steps, tool calls and guardrail checks appear here.</li></ol>
+      </div>
+
+      <div class="tab" id="tab-qa" role="tabpanel" hidden>
+        <div id="qa"><p class="empty">The QA agent scores the call against its rubric when the call ends.</p></div>
+        <div id="handoff"></div>
+      </div>
+
+      <div class="tab" id="tab-audit" role="tabpanel" hidden>
+        <div class="panel-head">
+          <span id="chain" class="small"></span>
+          <button class="btn ghost" id="exportAudit" disabled>Export JSONL</button>
+        </div>
+        <div class="audit-wrap"><table class="audit"><thead><tr><th>#</th><th>Actor</th><th>Action</th><th>Decision</th><th>Reason</th></tr></thead><tbody id="auditRows"></tbody></table></div>
+      </div>
+
+      <div class="tab" id="tab-evals" role="tabpanel" hidden>
+        <div class="panel-head">
+          <span class="small" id="evalWhen">Loading…</span>
+          <button class="btn ghost" id="rerunEvals">Re-run on server</button>
+        </div>
+        <div id="evals"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="replayDialog" aria-labelledby="replayTitle">
+    <div class="dialog-head">
+      <h2 id="replayTitle">Recorded call</h2>
+      <button class="btn ghost" id="closeReplay" aria-label="Close">Close</button>
+    </div>
+    <p class="small" id="replayMeta"></p>
+    <div class="replay-body">
+      <div class="transcript" id="replayTranscript"></div>
+      <div>
+        <h3>Per-turn latency</h3>
+        <table class="lat-table" id="replayTable"></table>
+        <p class="hint" id="replayNote"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="foot">
+    Tidewire is fictional. All accounts, people, banks and merchants are synthetic.
+    <a href="https://github.com/theskipper007" target="_blank" rel="noopener">Source</a>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

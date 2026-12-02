@@ -1,23 +1,28 @@
+"""Runtime configuration from environment variables (and a local .env, if present).
+
+No key is required. Without OPENAI_API_KEY and DEEPGRAM_API_KEY, or with DEMO_MODE=true,
+the app runs in demo mode: scripted agent, synthetic data, browser speech.
 """
-Application settings loaded from environment variables / .env file.
-Validates at startup — fails fast if required keys are missing.
-"""
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from __future__ import annotations
 
+import os
+from pathlib import Path
 
-class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
-
-    openai_api_key: str
-    deepgram_api_key: str
-    port: int = 8000
-
-    llm_model: str = "gpt-4o-mini"
-    tts_voice: str = "nova"
-    tts_model: str = "tts-1"
-
-    deepgram_url: str = "wss://api.deepgram.com/v1/listen"
+ROOT = Path(__file__).resolve().parent.parent
+CONTACT_URL = "https://www.arun-mv.com/about#contact"
+FRAME_ANCESTORS = "frame-ancestors 'self' https://www.arun-mv.com https://arun-mv.com"
 
 
-settings = Settings()
+def load_dotenv(path: Path = ROOT / ".env") -> None:
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+load_dotenv()
