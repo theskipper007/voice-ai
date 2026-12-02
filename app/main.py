@@ -295,11 +295,13 @@ async def audio_ws(ws: WebSocket):
 
 
 # ---------------------------------------------------------------------------- static UI
+# Locally FastAPI serves public/. On Vercel, public/ is served by the CDN and is not in the
+# function bundle, so the mount is skipped there.
 
+if PUBLIC.is_dir():
 
-@app.get("/")
-def index():
-    return FileResponse(PUBLIC / "index.html")
+    @app.get("/")
+    def index():
+        return FileResponse(PUBLIC / "index.html")
 
-
-app.mount("/", StaticFiles(directory=str(PUBLIC), html=True), name="public")
+    app.mount("/", StaticFiles(directory=str(PUBLIC), html=True), name="public")
