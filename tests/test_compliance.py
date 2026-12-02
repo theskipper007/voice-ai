@@ -67,7 +67,16 @@ def test_nothing_sensitive_is_stored(scenario_id):
     for line in BY_ID[scenario_id]["lines"] + ["my card is 4111 1111 1111 1111, cvv 737"]:
         s.handle(line)
     s.hangup()
-    snapshot = json.dumps(s.snapshot())
+    snap = s.snapshot()
+    # Timestamps, hashes and timings are random numbers that may contain any digit run.
+    for entry in snap["audit"]:
+        for key in ("ts", "hash", "prev"):
+            entry.pop(key)
+    for span in snap["trace"]["spans"]:
+        for key in ("latency_ms", "cost_usd"):
+            span.pop(key, None)
+    snap["trace"].pop("totals")
+    snapshot = json.dumps(snap)
     assert find_leaks(" ".join(t["text"] for t in s.turns)) == []
     assert "246810" not in snapshot and "4111" not in snapshot and "100234" not in snapshot
 

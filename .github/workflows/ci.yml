@@ -1,0 +1,26 @@
+name: offline-evals
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      DEMO_MODE: "true"   # no keys in CI: everything runs on the scripted provider
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Unit, compliance and agentic tests
+        run: pytest
+      - name: Eval suite (fails on any persona or scenario regression)
+        run: python -m evals.run --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: evals/results/

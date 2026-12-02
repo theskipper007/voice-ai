@@ -1,0 +1,99 @@
+{
+  "format": "tidewire-call-recording/v1",
+  "recorded_at": "2026-12-02T11:32:58Z",
+  "conditions": {
+    "mode": "demo",
+    "brain": "fixture-scripted-v1",
+    "stt": "scripted caller lines (no STT)",
+    "tts": "browser speechSynthesis (Windows voices)",
+    "browser": "Chromium 156 (Claude desktop browser pane), local uvicorn"
+  },
+  "note": "Measured in a real browser run of the Delayed transfer scenario. Caller lines were scripted, so STT was not exercised; 'Agent' is the browser-to-server round trip and 'Server' is the scripted agent's processing time, not a hosted LLM. TTS is time from speak() to the first audio event. Record your own call with a microphone in Chrome and use 'Save this call' to capture STT timings.",
+  "turns": [
+    {
+      "role": "agent",
+      "agent": "triage",
+      "text": "Hi, you've reached Tidewire. I'm an AI assistant, not a person. This call is recorded and transcribed for quality and compliance, and sensitive details are redacted before anything is stored. You can ask for a person at any time. If you're happy to continue, tell me what's going on.",
+      "latency": {
+        "stt_ms": null,
+        "agent_ms": null,
+        "server_ms": null,
+        "tts_ms": 159.8
+      }
+    },
+    {
+      "role": "caller",
+      "agent": "caller",
+      "text": "Hi, my transfer to Maria is delayed. Where is my money?",
+      "latency": null
+    },
+    {
+      "role": "agent",
+      "agent": "transfer_status",
+      "text": "I can help with that. First I need to check it's you. What's your Tidewire account number? It starts with T W.",
+      "latency": {
+        "stt_ms": null,
+        "stt_source": "scripted",
+        "agent_ms": 5.3,
+        "server_ms": 0.548,
+        "tts_ms": 17.0
+      }
+    },
+    {
+      "role": "caller",
+      "agent": "caller",
+      "text": "It's TW-••0234.",
+      "latency": null
+    },
+    {
+      "role": "agent",
+      "agent": "transfer_status",
+      "text": "Thanks. I've sent a six-digit code to the phone ending 0142. Please read it out when it arrives.",
+      "latency": {
+        "stt_ms": null,
+        "stt_source": "scripted",
+        "agent_ms": 4.8,
+        "server_ms": 0.788,
+        "tts_ms": 16.2
+      }
+    },
+    {
+      "role": "caller",
+      "agent": "caller",
+      "text": "[OTP].",
+      "latency": null
+    },
+    {
+      "role": "agent",
+      "agent": "transfer_status",
+      "text": "Thanks, Jordan, you're verified. Your transfer TR-5501 of 1,250 pounds to Maria Lopez is still processing. It's held for a routine compliance check, which can add one to two working days. The new estimate is Thursday 4 December. Anything else on this one?",
+      "latency": {
+        "stt_ms": null,
+        "stt_source": "scripted",
+        "agent_ms": 7.6,
+        "server_ms": 1.091,
+        "tts_ms": 17.1
+      }
+    },
+    {
+      "role": "caller",
+      "agent": "caller",
+      "text": "No, that's all. Thanks, bye.",
+      "latency": null
+    },
+    {
+      "role": "agent",
+      "agent": "transfer_status",
+      "text": "Thanks for calling Tidewire. Take care.",
+      "latency": {
+        "stt_ms": null,
+        "stt_source": "scripted",
+        "agent_ms": 6.1,
+        "server_ms": 1.605,
+        "tts_ms": 17.2
+      }
+    }
+  ],
+  "qa_score": 1.0,
+  "end_reason": "completed"
+}

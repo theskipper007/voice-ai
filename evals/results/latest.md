@@ -1,6 +1,6 @@
 # Tidewire Voice: offline eval results
 
-Measured 2026-12-02 05:29 UTC on Python 3.12.10 with `fixture-scripted-v1` (no API keys).
+Measured 2026-12-02 11:31 UTC on Python 3.12.10 with `fixture-scripted-v1` (no API keys).
 
 ## Summary
 
